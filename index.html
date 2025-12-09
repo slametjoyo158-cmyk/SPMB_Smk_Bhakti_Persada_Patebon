@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilih Jurusanmu! - SMK Bhakti Persada</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+        /* Custom scrollbar for better look */
+        .scroll-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scroll-container::-webkit-scrollbar-thumb {
+            background-color: #6366f1; /* Indigo */
+            border-radius: 4px;
+        }
+        .scroll-container::-webkit-scrollbar-track {
+            background: #e0e7ff; /* Lighter Indigo */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="game-container" class="w-full max-w-lg bg-white shadow-2xl rounded-xl p-6 md:p-8 transform transition-all duration-500">
+        <!-- Content will be injected here (Start, Quiz, Result) -->
+    </div>
+
+    <script>
+        // Data Jurusan, Skor Maksimal, dan Deskripsi Hasil
+        const MAX_SCORE = 15;
+        const MAJORS = {
+            'AKL': { name: 'Akuntansi & Keuangan Lembaga', icon: '💰', color: 'bg-green-500', barColor: 'bg-green-600' },
+            'PPLG': { name: 'Pengembangan Perangkat Lunak & Gim', icon: '💻', color: 'bg-blue-500', barColor: 'bg-blue-600' },
+            'TO': { name: 'Teknik Otomotif', icon: '🛠️', color: 'bg-red-500', barColor: 'bg-red-600' },
+            'MPLB': { name: 'Manajemen Perkantoran & Layanan Bisnis', icon: '💼', color: 'bg-yellow-500', barColor: 'bg-yellow-600' },
+            'TF': { name: 'Teknologi Farmasi', icon: '🧪', color: 'bg-purple-500', barColor: 'bg-purple-600' }
+        };
+
+        const RESULTS = {
+            'AKL': {
+                title: "Kamu teliti dan suka angka!",
+                description: "Kamu cocok masuk Akuntansi & Keuangan Lembaga. Lulusannya banyak dibutuhkan di perusahaan dan perbankan."
+            },
+            'PPLG': {
+                title: "Kreatif dan suka teknologi!",
+                description: "Kamu cocok masuk Pengembangan Perangkat Lunak & Gim. Kamu bisa belajar coding, desain aplikasi, dan membuat game sendiri!"
+            },
+            'TO': {
+                title: "Kamu suka otomotif dan kerja praktik!",
+                description: "Kamu cocok di Teknik Otomotif dengan peluang kerja luas di bengkel, showroom, dan industri otomotif."
+            },
+            'MPLB': {
+                title: "Kamu rapi, komunikatif, dan terorganisir.",
+                description: "Kamu cocok masuk Manajemen Perkantoran & Layanan Bisnis (MPLB), jurusan yang menyiapkan tenaga administrasi dan pelayanan kantor."
+            },
+            'TF': {
+                title: "Kamu suka IPA dan eksperimen!",
+                description: "Teknologi Farmasi (TF) cocok untukmu. Belajar meracik obat, uji bahan, dan kerja di klinik/apotek."
+            },
+        };
+
+        // Pertanyaan dan Skoring
+        const QUESTIONS = [
+            {
+                text: "Kamu lebih suka kegiatan seperti…",
+                answers: [
+                    { text: "Menghitung & mengatur keuangan", score: { AKL: 3, MPLB: 1 } },
+                    { text: "Membuat aplikasi/game atau ngoprek HP/laptop", score: { PPLG: 3, TO: 1 } },
+                    { text: "Membongkar mesin atau kendaraan", score: { TO: 3 } },
+                    { text: "Mengatur dokumen & pelayanan kantor", score: { MPLB: 3, AKL: 1 } },
+                    { text: "Percobaan lab & obat-obatan", score: { TF: 3 } }
+                ]
+            },
+            {
+                text: "Kalau punya waktu luang, kamu paling senang…",
+                answers: [
+                    { text: "Menganalisis anggaran atau membuat rencana belanja", score: { AKL: 2 } },
+                    { text: "Menggambar digital atau belajar bahasa pemrograman", score: { PPLG: 2 } },
+                    { text: "Memperbaiki barang atau kendaraan di rumah", score: { TO: 2 } },
+                    { text: "Rapi-rapi meja belajar dan menata file penting", score: { MPLB: 2 } },
+                    { text: "Eksperimen kecil di rumah atau mencari tahu tentang kesehatan", score: { TF: 2 } }
+                ]
+            },
+            {
+                text: "Pelajaran favoritmu di SMP…",
+                answers: [
+                    { text: "Matematika", score: { AKL: 3 } },
+                    { text: "Informatika / TIK", score: { PPLG: 3 } },
+                    { text: "IPA (Fisika/Mekanika)", score: { TO: 2, TF: 1 } },
+                    { text: "Bahasa Indonesia / IPS", score: { MPLB: 3 } },
+                    { text: "IPA (Biologi/Kimia)", score: { TF: 2, TO: 1 } }
+                ]
+            },
+            {
+                text: "Kamu ingin setelah lulus SMK jadi…",
+                answers: [
+                    { text: "Staff keuangan atau Akuntan", score: { AKL: 3 } },
+                    { text: "Programmer, Developer Game, atau Web Designer", score: { PPLG: 3 } },
+                    { text: "Mekanik Otomotif atau Teknisi Industri", score: { TO: 3 } },
+                    { text: "Admin kantor, Sekretaris, atau Public Relations", score: { MPLB: 3 } },
+                    { text: "Asisten Apoteker, Analis Kimia, atau Tenaga Laboratorium", score: { TF: 3 } }
+                ]
+            },
+            {
+                text: "Gaya belajarmu lebih ke…",
+                answers: [
+                    { text: "Analitis dan logis", score: { AKL: 2 } },
+                    { text: "Kreatif dan inovatif", score: { PPLG: 2 } },
+                    { text: "Praktis dan langsung coba (hands-on)", score: { TO: 2 } },
+                    { text: "Rapi dan terstruktur", score: { MPLB: 2 } },
+                    { text: "Eksperimen dan mengamati", score: { TF: 2 } }
+                ]
+            }
+        ];
+
+        // State Global
+        let currentQuestionIndex = 0;
+        let scores = {};
+        const container = document.getElementById('game-container');
+
+        // --- Helper Functions ---
+
+        /**
+         * Initializes or resets the game state.
+         */
+        function initializeGame() {
+            currentQuestionIndex = 0;
+            scores = { 'AKL': 0, 'PPLG': 0, 'TO': 0, 'MPLB': 0, 'TF': 0 };
+            renderStartScreen();
+        }
+
+        /**
+         * Updates the scores based on the selected answer.
+         * @param {number} answerIndex Index of the selected answer
+         */
+        function handleAnswerClick(answerIndex) {
+            const question = QUESTIONS[currentQuestionIndex];
+            const selectedScore = question.answers[answerIndex].score;
+
+            // Apply scores
+            for (const major in selectedScore) {
+                scores[major] += selectedScore[major];
+            }
+
+            // Move to the next question or results
+            currentQuestionIndex++;
+            if (currentQuestionIndex < QUESTIONS.length) {
+                renderQuizScreen();
+            } else {
+                renderResultScreen();
+            }
+        }
+
+        /**
+         * Calculates the winning major based on the highest score.
+         * @returns {string} The key of the winning major (e.g., 'AKL')
+         */
+        function getWinningMajor() {
+            let maxScore = -1;
+            let winningMajor = '';
+
+            for (const major in scores) {
+                if (scores[major] > maxScore) {
+                    maxScore = scores[major];
+                    winningMajor = major;
+                } else if (scores[major] === maxScore) {
+                    // Tie-breaker: keep the first one found or handle randomly if needed.
+                    // For simplicity, we keep the first one found (deterministic result).
+                }
+            }
+
+            return winningMajor;
+        }
+
+        /**
+         * Generates the HTML for the score bars.
+         */
+        function generateScoreBars() {
+            let barsHtml = '';
+            for (const key in MAJORS) {
+                const major = MAJORS[key];
+                const currentScore = scores[key];
+                const percentage = Math.round((currentScore / MAX_SCORE) * 100);
+
+                barsHtml += `
+                    <div class="mb-3">
+                        <div class="flex justify-between text-sm font-medium text-gray-700">
+                            <span class="flex items-center">
+                                <span class="text-xl mr-2">${major.icon}</span>
+                                ${major.name} (${key})
+                            </span>
+                            <span>${currentScore}/${MAX_SCORE}</span>
+                        </div>
+                        <div class="w-full ${major.color} bg-opacity-20 rounded-full h-3">
+                            <div class="h-3 ${major.barColor} rounded-full transition-all duration-700 ease-out" style="width: ${percentage}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            return `<div class="mt-4 p-4 bg-indigo-50 rounded-lg shadow-inner">${barsHtml}</div>`;
+        }
+
+        // --- Render Functions ---
+
+        /**
+         * Renders the Start Screen.
+         */
+        function renderStartScreen() {
+            container.innerHTML = `
+                <div class="text-center">
+                    <h1 class="text-4xl font-extrabold text-indigo-700 mb-4">
+                        Pilih Jurusanmu!
+                    </h1>
+                    <p class="text-lg text-gray-600 mb-6">
+                        SMK Bhakti Persada Career Match Challenge
+                    </p>
+                    <div class="bg-indigo-100 p-6 rounded-lg text-left shadow-md">
+                        <p class="font-semibold text-indigo-800 mb-3">🎯 Tujuan Game:</p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>Cari tahu jurusan yang paling cocok dengan minatmu.</li>
+                            <li>Ada 5-7 pertanyaan cepat dan seru.</li>
+                            <li>Hasilnya akan menunjukkan Jurusan (AKL, PPLG, TO, MPLB, TF) yang ideal untukmu!</li>
+                        </ul>
+                    </div>
+
+                    <button id="start-button" class="mt-8 w-full md:w-auto px-8 py-3 bg-indigo-600 text-white font-bold rounded-full text-lg hover:bg-indigo-700 transition duration-300 shadow-lg transform hover:scale-105">
+                        Mulai Tantangan!
+                    </button>
+                </div>
+            `;
+            document.getElementById('start-button').addEventListener('click', renderQuizScreen);
+        }
+
+        /**
+         * Renders the Quiz Screen (Question and Answers).
+         */
+        function renderQuizScreen() {
+            const questionData = QUESTIONS[currentQuestionIndex];
+            const totalQuestions = QUESTIONS.length;
+            const progressPercentage = Math.round(((currentQuestionIndex + 1) / totalQuestions) * 100);
+
+            let answersHtml = '';
+            questionData.answers.forEach((answer, index) => {
+                // Determine the score contribution for display (e.g., AKL+3)
+                const scoreDetails = Object.keys(answer.score).map(key => `${key}+${answer.score[key]}`).join(', ');
+
+                answersHtml += `
+                    <button data-answer-index="${index}"
+                        class="answer-button w-full text-left p-4 mb-3 bg-white border-2 border-indigo-200 rounded-lg shadow-md hover:shadow-lg hover:border-indigo-500 transition duration-200 focus:outline-none focus:ring-4 focus:ring-indigo-300"
+                    >
+                        <span class="font-semibold text-gray-800">${answer.text}</span>
+                        <!-- Hidden score detail for player curiosity (optional) -->
+                        <!-- <span class="text-xs text-gray-400 block mt-1">(${scoreDetails})</span> -->
+                    </button>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="scroll-container overflow-y-auto max-h-[80vh]">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 text-center">
+                        Pertanyaan ${currentQuestionIndex + 1} dari ${totalQuestions}
+                    </h2>
+                    
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-gray-200 rounded-full h-2 mb-6">
+                        <div class="h-2 bg-indigo-500 rounded-full" style="width: ${progressPercentage}%;"></div>
+                    </div>
+
+                    <p class="text-2xl font-extrabold text-indigo-600 mb-6 text-center">
+                        ${questionData.text}
+                    </p>
+
+                    <div id="answers-list" class="space-y-4">
+                        ${answersHtml}
+                    </div>
+
+                    <!-- Score Bars Display -->
+                    ${generateScoreBars()}
+                </div>
+            `;
+
+            // Attach event listeners to answer buttons
+            document.querySelectorAll('.answer-button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const index = parseInt(e.currentTarget.getAttribute('data-answer-index'));
+                    handleAnswerClick(index);
+                });
+            });
+        }
+
+        /**
+         * Renders the Result Screen.
+         */
+        function renderResultScreen() {
+            const winningMajorKey = getWinningMajor();
+            const result = RESULTS[winningMajorKey];
+            const majorInfo = MAJORS[winningMajorKey];
+
+            container.innerHTML = `
+                <div class="text-center">
+                    <h1 class="text-4xl font-extrabold text-green-600 mb-3">
+                        🎉 Selamat! Ini Hasilmu!
+                    </h1>
+                    <div class="p-6 my-6 rounded-xl shadow-inner ${majorInfo.color} text-white transform scale-105">
+                        <div class="text-6xl mb-2">${majorInfo.icon}</div>
+                        <p class="text-3xl font-bold">${result.title}</p>
+                        <p class="text-xl font-light mt-1">
+                            Kamu cocok di Jurusan <span class="font-extrabold">${majorInfo.name} (${winningMajorKey})</span>
+                        </p>
+                    </div>
+
+                    <div class="text-left bg-white p-5 rounded-lg border-2 border-gray-200 mb-6 shadow-md">
+                        <h3 class="text-2xl font-bold text-indigo-700 mb-3">Deskripsi Jurusan:</h3>
+                        <p class="text-gray-700">${result.description}</p>
+                        <p class="text-sm mt-3 text-indigo-500 font-semibold">
+                            Fasilitas Unggulan: Ruang praktik modern, peralatan standar industri, dan bimbingan karir.
+                        </p>
+                    </div>
+
+                    <!-- CTA Section with QR Code Placeholder -->
+                    <div class="bg-indigo-600 p-5 rounded-lg text-white shadow-xl">
+                        <h3 class="text-2xl font-bold mb-2">Ayo Wujudkan Mimpimu!</h3>
+                        <p class="mb-4">Daftarkan dirimu sekarang di SPMB 2026/2027 SMK Bhakti Persada!</p>
+                        
+                       
+                        
+                        <a href="https://wa.me/6282236588976?text=Halo%2C%20saya%20tertarik%20untuk%20mengetahui%20informasi%20lebih%20lanjut." target="_blank" class="block mt-4 text-center py-2 px-4 bg-yellow-400 text-indigo-800 font-bold rounded-full hover:bg-yellow-500 transition duration-300">
+                            Klik di sini untuk Daftar Online!
+                        </a>
+                    </div>
+
+                    <button id="restart-button" class="mt-8 w-full md:w-auto px-8 py-3 bg-gray-200 text-gray-800 font-bold rounded-full text-md hover:bg-gray-300 transition duration-300 transform hover:scale-105">
+                        <i class="fas fa-redo-alt mr-2"></i> Mainkan Ulang!
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('restart-button').addEventListener('click', initializeGame);
+        }
+
+        // Initialize the game when the script loads
+        document.addEventListener('DOMContentLoaded', initializeGame);
+    </script>
+</body>
+</html>
